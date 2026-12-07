@@ -63,6 +63,18 @@ using var client = new MapNestsClientBuilder()
 
 > **Note**: Replace with your actual API key and origin for production. Obtain credentials from your MapNests dashboard.
 
+### Selecting an Environment (3.1.0+)
+
+```csharp
+using var client = new MapNestsClientBuilder()
+    .WithApiKey("your-api-key")
+    .WithOrigin("https://myapp.com")
+    .WithEnvironment(EnvironmentType.UAT) // DEV, STAGE, UAT or PROD (default)
+    .Build();
+```
+
+This sample reads an optional `"Environment"` value from `appsettings.json` (default `PROD`).
+
 ### Basic Usage
 
 ```csharp

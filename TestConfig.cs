@@ -6,7 +6,8 @@ namespace MapNests.DotNet.SampleApp
 {
     /// <summary>
     /// Simple configuration helper for test app.
-    /// Loads API key and origin from appsettings.json.
+    /// Loads API key, origin and environment from appsettings.json
+    /// (optional "Environment": DEV, STAGE, UAT or PROD; defaults to PROD).
     /// </summary>
     internal static class TestConfig
     {
@@ -15,6 +16,11 @@ namespace MapNests.DotNet.SampleApp
 
         public static string ApiKey { get; } = Load("ApiKey", DefaultApiKey);
         public static string Origin { get; } = Load("Origin", DefaultOrigin);
+
+        public static EnvironmentType Environment { get; } =
+            Enum.TryParse<EnvironmentType>(Load("Environment", "PROD"), ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+                ? parsed
+                : EnvironmentType.PROD;
 
         private static string Load(string name, string fallback)
         {

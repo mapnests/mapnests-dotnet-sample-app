@@ -61,7 +61,7 @@ namespace MapNests.DotNet.SampleApp
             try
             {
                 var services = new ServiceCollection();
-                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin);
+                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin, TestConfig.Environment);
 
                 var serviceProvider = services.BuildServiceProvider();
                 var client = serviceProvider.GetRequiredService<IMapNestsClient>();
@@ -99,6 +99,7 @@ namespace MapNests.DotNet.SampleApp
                 {
                     options.ApiKey = TestConfig.ApiKey;
                     options.Origin = TestConfig.Origin;
+                    options.Environment = TestConfig.Environment;
                     options.Timeout = TimeSpan.FromSeconds(60);
                 });//lambda
 
@@ -138,6 +139,7 @@ namespace MapNests.DotNet.SampleApp
                 {
                     options.ApiKey = TestConfig.ApiKey;
                     options.Origin = TestConfig.Origin;
+                    options.Environment = TestConfig.Environment;
                     options.Timeout = TimeSpan.FromSeconds(60);
                     options.RetryPolicy = new RetryPolicyOptions
                     {
@@ -185,6 +187,7 @@ namespace MapNests.DotNet.SampleApp
                 {
                     options.ApiKey = TestConfig.ApiKey;
                     options.Origin = TestConfig.Origin;
+                    options.Environment = TestConfig.Environment;
                     options.Timeout = TimeSpan.FromSeconds(60);
                     options.CircuitBreaker = new CircuitBreakerOptions
                     {
@@ -232,6 +235,7 @@ namespace MapNests.DotNet.SampleApp
                 {
                     options.ApiKey = TestConfig.ApiKey;
                     options.Origin = TestConfig.Origin;
+                    options.Environment = TestConfig.Environment;
                     options.Timeout = TimeSpan.FromSeconds(60);
                     options.RetryPolicy = new RetryPolicyOptions
                     {
@@ -287,6 +291,7 @@ namespace MapNests.DotNet.SampleApp
                 {
                     options.ApiKey = TestConfig.ApiKey;
                     options.Origin = TestConfig.Origin;
+                    options.Environment = TestConfig.Environment;
                     options.Timeout = TimeSpan.FromSeconds(60);
                 });//lambda
 
@@ -415,7 +420,7 @@ namespace MapNests.DotNet.SampleApp
             try
             {
                 var services = new ServiceCollection();
-                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin);
+                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin, TestConfig.Environment);
 
                 var serviceProvider = services.BuildServiceProvider();
                 var client = serviceProvider.GetRequiredService<IMapNestsClient>();
@@ -479,6 +484,7 @@ namespace MapNests.DotNet.SampleApp
                 {
                     options.ApiKey = TestConfig.ApiKey;
                     options.Origin = TestConfig.Origin;
+                    options.Environment = TestConfig.Environment;
                     options.CircuitBreaker = new CircuitBreakerOptions
                     {
                         FailureThreshold = 2, // Low threshold for testing
@@ -529,7 +535,7 @@ namespace MapNests.DotNet.SampleApp
             try
             {
                 var services = new ServiceCollection();
-                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin);
+                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin, TestConfig.Environment);
 
                 var serviceProvider = services.BuildServiceProvider();
                 var client = serviceProvider.GetRequiredService<IMapNestsClient>();
@@ -571,7 +577,7 @@ namespace MapNests.DotNet.SampleApp
             try
             {
                 var services = new ServiceCollection();
-                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin);
+                services.AddMapNests(TestConfig.ApiKey, TestConfig.Origin, TestConfig.Environment);
 
                 var serviceProvider = services.BuildServiceProvider();
                 var client = serviceProvider.GetRequiredService<IMapNestsClient>();

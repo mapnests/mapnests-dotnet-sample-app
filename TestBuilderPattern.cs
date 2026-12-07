@@ -35,6 +35,7 @@ namespace MapNests.DotNet.SampleApp
                 using var client = new MapNestsClientBuilder()
                     .WithApiKey(TestConfig.ApiKey)
                     .WithOrigin(TestConfig.Origin)
+                    .WithEnvironment(TestConfig.Environment)
                     .Build();
 
                 // Health client removed - using GeoMap as example instead
@@ -47,6 +48,7 @@ namespace MapNests.DotNet.SampleApp
                 using var clientWithRetry = new MapNestsClientBuilder()
                     .WithApiKey(TestConfig.ApiKey)
                     .WithOrigin(TestConfig.Origin)
+                    .WithEnvironment(TestConfig.Environment)
                     .WithTimeout(TimeSpan.FromSeconds(60))
                     .WithRetryPolicy(policy =>
                     {
@@ -75,6 +77,7 @@ namespace MapNests.DotNet.SampleApp
                 using var clientWithExplicitRetry = new MapNestsClientBuilder()
                     .WithApiKey(TestConfig.ApiKey)
                     .WithOrigin(TestConfig.Origin)
+                    .WithEnvironment(TestConfig.Environment)
                     .WithRetryPolicy(retryPolicy)
                     .Build();
 

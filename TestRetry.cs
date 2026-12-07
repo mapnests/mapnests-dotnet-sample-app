@@ -54,6 +54,7 @@ namespace MapNests.DotNet.SampleApp
                 using var client = new MapNestsClientBuilder()
                     .WithApiKey(TestConfig.ApiKey)
                     .WithOrigin(TestConfig.Origin)
+                    .WithEnvironment(TestConfig.Environment)
                     .WithRetryPolicy(retryPolicy)
                     .Build();
 
@@ -101,6 +102,7 @@ namespace MapNests.DotNet.SampleApp
                 using var client = new MapNestsClientBuilder()
                     .WithApiKey(TestConfig.ApiKey)
                     .WithOrigin(TestConfig.Origin)
+                    .WithEnvironment(TestConfig.Environment)
                     .WithHttpClient(httpClient)
                     .WithRetryPolicy(policy =>
                     {
