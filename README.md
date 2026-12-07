@@ -2,18 +2,26 @@
 
 A .NET SDK for MapNests map data and functionality with modern configuration patterns, validation, retry logic, circuit breaker, and dependency injection support.
 
+## What's new in 3.1.0
+
+- **Runtime environment selection**: choose `DEV`, `STAGE`, `UAT` or `PROD` with `WithEnvironment(EnvironmentType.X)`, `options.Environment`, or the `MapNests:Environment` configuration key. The default is `PROD`, so existing code keeps working unchanged.
+- Clients targeting different environments can now live side by side in one process.
+- DI: new `AddMapNests(apiKey, origin, environment)` overload.
+
+See [Selecting an Environment](#selecting-an-environment-310) below.
+
 ## Installation
 
-Install the package via NuGet:
+Install the package via NuGet ([FoodiMapNests on nuget.org](https://www.nuget.org/packages/FoodiMapNests/3.1.0)):
 
 ```bash
-dotnet add package MapNests
+dotnet add package FoodiMapNests --version 3.1.0
 ```
 
 Or via Package Manager Console:
 
 ```powershell
-Install-Package MapNests
+Install-Package FoodiMapNests -Version 3.1.0
 ```
 
 ## Getting Started
@@ -87,28 +95,17 @@ using var client = new MapNestsClientBuilder()
     .WithOrigin("https://myapp.com")
     .Build();
 
-// Health check
-if (await client.Health.IsHealthyAsync())
+// GeoMap: search places
+var places = await client.GeoMap.SearchAsync(new SearchRequest
 {
-    Console.WriteLine("API is healthy!");
-}
-
-// Demo operations
-var demo = await client.Demo.CreateAsync(new CreateDemoRequest 
-{ 
-    Name = "Test", 
-    Description = "Test description" 
+    Q = "us bangla airlines",
+    AcceptLanguage = AcceptLanguages.En.GetValue(),
+    Page = 1,
+    Limit = 10
 });
 
-var result = await client.Demo.GetAsync(demo.Id);
-await client.Demo.UpdateAsync(demo.Id, new UpdateDemoRequest { Name = "Updated" });
-await client.Demo.DeleteAsync(demo.Id);
-
-// Route map operations (V1, V2, V3)
-var routeResult = await client.RouteMap.V1.SearchAsync(new SearchRequest { /* ... */ });
-
-// Geo map operations (V1, V2)
-var geoResult = await client.GeoMap.V1.GeocodeAsync(new GeocodeRequest { /* ... */ });
+// RouteMap and Eta clients are exposed the same way
+// client.RouteMap.<Method>Async(...)   client.Eta.<Method>Async(...)
 ```
 
 ### Configuration Options
@@ -120,6 +117,7 @@ var client = new MapNestsClientBuilder()
     .WithApiKey("your-api-key")
     .WithOrigin("https://myapp.com")
     .WithTimeout(TimeSpan.FromSeconds(60))
+    .WithEnvironment(EnvironmentType.PROD) // optional: DEV, STAGE, UAT or PROD (default)
     .WithRetryPolicy(policy =>
     {
         policy.MaxRetries = 3;
@@ -161,7 +159,11 @@ services.AddMapNests(options =>
     options.ApiKey = "your-api-key";
     options.Origin = "https://myapp.com";
     options.Timeout = TimeSpan.FromSeconds(60);
+    options.Environment = EnvironmentType.PROD; // optional, default PROD
 });
+
+// Option 1b: key, origin and environment
+services.AddMapNests("your-api-key", "https://myapp.com", EnvironmentType.UAT);
 
 // Option 2: From configuration (appsettings.json)
 services.AddMapNests(configuration);
@@ -190,6 +192,7 @@ services.AddMapNestsWithOptions();
   "MapNests": {
     "ApiKey": "your-api-key",
     "Origin": "https://myapp.com",
+    "Environment": "PROD",
     "Timeout": "00:01:00",
     "RetryPolicy": {
       "MaxRetries": 3,
@@ -212,23 +215,14 @@ services.AddMapNestsWithOptions();
 services.AddMapNests(configuration);
 ```
 
-### API Versioning
+### API Clients
 
-The SDK automatically uses the API version that matches the SDK version (e.g., SDK 1.0.0 → API v1). You can also access specific API versions:
+Since 2.0.0 there are no `.V1` / `.V2` segments. All methods live directly on each client:
 
 ```csharp
-// Demo: default or explicit V1/V2
-var result = await client.Demo.GetAsync("id");
-var resultV1 = await client.Demo.V1.GetAsync("id");
-var resultV2 = await client.Demo.V2.GetAsync("id");
-
-// RouteMap: V1, V2, or V3
-var routeV1 = await client.RouteMap.V1.SearchAsync(request);
-var routeV3 = await client.RouteMap.V3.MultiSourceSummaryAsync(request);
-
-// GeoMap: V1 or V2
-var geoV1 = await client.GeoMap.V1.GeocodeAsync(request);
-var geoV2 = await client.GeoMap.V2.ReverseAsync(request);
+var route = await client.RouteMap.MultiSourceSummaryAsync(routeRequest);
+var places = await client.GeoMap.SearchRadiusAsync(radiusRequest);
+var eta = await client.Eta.EtaMultiStoppageAsync(etaRequest);
 ```
 
 ### Validation
@@ -257,7 +251,7 @@ using MapNests.Public.Exceptions;
 
 try
 {
-    var result = await client.RouteMap.V1.MultiSourceSummaryAsync(request);
+    var result = await client.RouteMap.MultiSourceSummaryAsync(request);
 }
 catch (ApiException ex)
 {
@@ -319,7 +313,8 @@ The .NET 8.0 target provides optimized performance for .NET 8+ applications.
 - ✅ **IHttpClientFactory** - Connection pooling via `AddMapNestsHttpClient`
 - ✅ **Structured Logging** - Integration with `Microsoft.Extensions.Logging`
 - ✅ **Type Safety** - Strongly typed APIs throughout
-- ✅ **API Versioning** - Demo (V1/V2), RouteMap (V1/V2/V3), GeoMap (V1/V2)
+- ✅ **Environment Selection** - `DEV`, `STAGE`, `UAT` or `PROD` (default) per client (3.1.0+)
+- ✅ **Clients** - RouteMap, GeoMap and Eta
 
 
 For more information, visit the [project repository](https://github.com/yourusername/mapnests).
@@ -331,6 +326,16 @@ This project is licensed under the MIT License.
 ## Versioning
 
 This project follows [Semantic Versioning](https://semver.org/) (SemVer).
+## [3.1.0] - 2026-12-07
+
+### Added
+- `MapNestsClientBuilder.WithEnvironment(EnvironmentType)` and `ApiClientOptions.Environment` (`DEV`, `STAGE`, `UAT`, `PROD`; default `PROD`).
+- Public `EnvironmentType` enum.
+- DI overload `AddMapNests(apiKey, origin, environment)`; `MapNests:Environment` binds from configuration.
+
+### Changed
+- The environment is chosen per client instead of at compile time. `WithEnvironment` must be called before `Build()`.
+
 ## [2.0.0] - 2026-09-23
 
 ### Removed
